@@ -29,11 +29,9 @@ class _AdminPanelState extends State<AdminPanel> {
   static const Color primaryRed = Color(0xFFD70C6D);
   static const Color lightRed = Color(0xFFFFEBEE);
   static const Color darkRed = Color(0xFFD70C6D);
-  static const Color backgroundColor = Color(
-    0xFFF8F9FA,
-  ); // 🆕 Beautiful white background
-  static const Color cardColor = Color(0xFFFFFFFF); // 🆕 Pure white cards
-  static const Color textPrimary = Color(0xFF2D3748); // 🆕 Better text color
+  static const Color backgroundColor = Color(0xFFF8F9FA);
+  static const Color cardColor = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF2D3748);
 
   @override
   void initState() {
@@ -233,7 +231,7 @@ class _AdminPanelState extends State<AdminPanel> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor, // 🎨 Beautiful white background
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: primaryRed,
         elevation: 0,
@@ -250,23 +248,8 @@ class _AdminPanelState extends State<AdminPanel> {
               size: 20,
             ),
             onPressed: () {
-              final user = FirebaseAuth.instance.currentUser;
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => HomepageProduct(
-                    isAdmin:
-                        user?.email ==
-                        "chanchav@gmail.admin", // ✅ ពិនិត្យថាតើជា Admin ឬទេ
-                    userEmail:
-                        user?.email ??
-                        'user@example.com', // ✅ ប្រើអ៊ីមែលពិត ឬតម្លៃ default
-                    userName:
-                        user?.displayName ??
-                        'អ្នកប្រើប្រាស់', // ✅ ប្រើឈ្មោះពិត ឬតម្លៃ default
-                  ),
-                ),
-              );
+              // ត្រឡប់ទៅទំព័រមុនដោយផ្ទាល់ - ជួយដោះស្រាយបញ្ហាសិទ្ធិអ្នកគ្រប់គ្រង
+              Navigator.pop(context);
             },
           ),
         ),
@@ -811,7 +794,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
   bool _isLoading = false;
 
   // 🎨 Colors
-  static const Color primaryRed = Color(0xFFE53935);
+  static const Color primaryRed = Color(0xFFD70C6D);
   static const Color backgroundColor = Color(0xFFFFFFFF);
   static const Color textPrimary = Color(0xFF2D3748);
 
@@ -991,6 +974,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                             'បាយសាច់មាន់',
                             'ភេសជ្ជៈ',
                             'ភីហ្សា',
+                            'ជ្រើសរើសអាហារនីមួយៗ',
                           ].map((String value) {
                             return DropdownMenuItem<String>(
                               value: value,
@@ -1167,7 +1151,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
   late TextEditingController _discountController;
 
   bool _isLoading = false;
-  static const Color primaryRed = Color(0xFFE53935);
+  static const Color primaryRed = Color(0xFFD70C6D);
   static const Color backgroundColor = Color(0xFFFFFFFF);
   static const Color textPrimary = Color(0xFF2D3748);
 

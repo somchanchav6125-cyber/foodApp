@@ -110,22 +110,19 @@ class _HomepageProductState extends State<HomepageProduct>
   }
 
   void _checkAdminStatus() {
-    if (widget.isAdmin) {
+    final User? user = _auth.currentUser;
+    if (user != null && user.email == _adminEmail) {
+      setState(() {
+        _isAdmin = true;
+      });
+    } else if (widget.isAdmin) {
       setState(() {
         _isAdmin = true;
       });
     } else {
-      final User? user = _auth.currentUser;
-      if (user != null && user.email == _adminEmail) {
-        setState(() {
-          _isAdmin = true;
-        });
-      }
-      if (widget.userEmail == _adminEmail) {
-        setState(() {
-          _isAdmin = true;
-        });
-      }
+      setState(() {
+        _isAdmin = false;
+      });
     }
   }
 
@@ -4681,23 +4678,24 @@ class _HomepageProductState extends State<HomepageProduct>
         _buildEnhancedDrawerMenuItem(
           Icons.home_filled,
           _getTranslatedText('ទំព័រដើម', 'Home'),
-          0, // tabIndex for Home
+          () => _closeDrawerAndNavigate(0), // Home
         ),
         _buildEnhancedDrawerMenuItem(
           Icons.search_rounded,
           _getTranslatedText('ស្វែងរក', 'Search'),
-          1, // tabIndex for Search
+          () => _closeDrawerAndNavigate(1), // Search
         ),
         _buildEnhancedDrawerMenuItem(
           Icons.favorite_rounded,
           _getTranslatedText('ចំណូលចិត្ត', 'Favorites'),
-          2, // tabIndex for Favorites
+          () => _closeDrawerAndNavigate(2), // Favorites
         ),
         _buildEnhancedDrawerMenuItem(
           Icons.person_rounded,
           _getTranslatedText('គណនីខ្ញុំ', 'My Account'),
-          3, // tabIndex for Profile
+          () => _closeDrawerAndNavigate(3), // Profile
         ),
+
         if (_isAdmin) ...[
           const SizedBox(height: 8),
           Container(
@@ -4721,18 +4719,18 @@ class _HomepageProductState extends State<HomepageProduct>
           _buildEnhancedDrawerMenuItem(
             Icons.admin_panel_settings_rounded,
             _getTranslatedText('ផ្នែកអ្នកគ្រប់គ្រង', 'Admin Panel'),
-            0, // ឬ tabIndex ផ្សេងទៀតសម្រាប់ Admin
+            _closeDrawerAndOpenAdmin, // Use the specific admin method
             isAdmin: true,
           ),
           _buildEnhancedDrawerMenuItem(
             Icons.add_circle_rounded,
             _getTranslatedText('បន្ថែមផលិតផល', 'Add Product'),
-            0, // ឬ tabIndex ផ្សេងទៀត
+            _closeDrawerAndAddProduct, // Use the specific add product method
             isAdmin: true,
           ),
         ],
 
-        // សម្រាប់ Order History ប្រើ method ដាច់ដោយឡែក
+        // Order History
         Container(
           margin: const EdgeInsets.only(bottom: 8),
           child: Material(
@@ -4803,6 +4801,63 @@ class _HomepageProductState extends State<HomepageProduct>
     );
   }
 
+  // Update the method to accept VoidCallback instead of tabIndex
+  Widget _buildEnhancedDrawerMenuItem(
+    IconData icon,
+    String title,
+    VoidCallback onTap, {
+    bool isAdmin = false,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap, // Use the provided callback
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _isDarkMode ? Colors.grey[800] : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey.withOpacity(0.1), width: 1),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    gradient: isAdmin
+                        ? LinearGradient(colors: [Colors.amber, Colors.orange])
+                        : LinearGradient(colors: [gatXPink, gatXDarkPink]),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: GoogleFonts.notoSansKhmer(
+                      color: _isDarkMode ? Colors.white : Colors.black,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: _isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                  size: 16,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _closeDrawerAndNavigate(int index) {
     Navigator.of(context).pop(); // បិទ drawer
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -4830,132 +4885,6 @@ class _HomepageProductState extends State<HomepageProduct>
   }
 
   // កែសម្រួល method _buildEnhancedDrawerMenuItem() ដើម្បីទទួល tabIndex
-  Widget _buildEnhancedDrawerMenuItem(
-    IconData icon,
-    String title,
-    int tabIndex, { // ផ្លាស់ប្ដូរ VoidCallback ទៅជា tabIndex
-    bool isAdmin = false,
-  }) {
-    final bool isActive = _currentIndex == tabIndex;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            _closeDrawerAndNavigate(tabIndex); // ប្រើ method ថ្មី
-          },
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isActive
-                  ? (isAdmin
-                        ? Colors.amber.withOpacity(0.2)
-                        : gatXPink.withOpacity(0.2))
-                  : (_isDarkMode ? Colors.grey[800] : Colors.white),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                if (isActive)
-                  BoxShadow(
-                    color: (isAdmin ? Colors.amber : gatXPink).withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  )
-                else
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-              ],
-              border: Border.all(
-                color: isActive
-                    ? (isAdmin ? Colors.amber : gatXPink).withOpacity(0.3)
-                    : Colors.grey.withOpacity(0.1),
-                width: isActive ? 1.5 : 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: isActive
-                        ? (isAdmin
-                              ? LinearGradient(
-                                  colors: [Colors.amber, Colors.orange],
-                                )
-                              : LinearGradient(
-                                  colors: [gatXPink, gatXDarkPink],
-                                ))
-                        : (isAdmin
-                              ? LinearGradient(
-                                  colors: [
-                                    Colors.amber.withOpacity(0.6),
-                                    Colors.orange.withOpacity(0.6),
-                                  ],
-                                )
-                              : LinearGradient(
-                                  colors: [
-                                    gatXPink.withOpacity(0.6),
-                                    gatXDarkPink.withOpacity(0.6),
-                                  ],
-                                )),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      if (isActive)
-                        BoxShadow(
-                          color: (isAdmin ? Colors.amber : gatXPink)
-                              .withOpacity(0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                    ],
-                  ),
-                  child: Icon(icon, color: Colors.white, size: 20),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: GoogleFonts.notoSansKhmer(
-                      color: _isDarkMode ? Colors.white : Colors.black,
-                      fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-                if (isActive)
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: (isAdmin ? Colors.amber : gatXPink).withOpacity(
-                        0.1,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.circle_rounded,
-                      color: isAdmin ? Colors.amber : gatXPink,
-                      size: 8,
-                    ),
-                  ),
-                Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: isActive
-                      ? (isAdmin ? Colors.amber : gatXPink)
-                      : (_isDarkMode ? Colors.grey[400] : Colors.grey[600]),
-                  size: 16,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildEnhancedThemeLanguageSwitcher() {
     return Container(
